@@ -2,24 +2,26 @@
 
 <img src="ui/Assets/app.png" width="112" alt="Логотип Tunor">
 
-# Tunor
+# TunorN
 
 **Нужные сайты и программы идут через туннель, остальное — напрямую.**<br>
-Графический интерфейс для [sing-box](https://github.com/SagerNet/sing-box) с поддержкой **AmneziaWG 1.0 / 2.0 / 3.x**.
+Windows-форк графического интерфейса для [sing-box](https://github.com/SagerNet/sing-box) с поддержкой **AmneziaWG 1.0 / 2.0 / 3.x**.
 
-[![Релиз](https://img.shields.io/github/v/release/Vexorter42/Tunor?style=flat-square&color=3ddc68&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/Vexorter42/Tunor/releases/latest)
-[![Скачиваний](https://img.shields.io/github/downloads/Vexorter42/Tunor/total?style=flat-square&color=3ddc68&label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9)](https://github.com/Vexorter42/Tunor/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/Vexorter42/Tunor/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Vexorter42/Tunor/actions/workflows/ci.yml)
-![Системы](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android-24292f?style=flat-square)
-[![Лицензия](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT%20%2B%20GPL%20v3%20%28Android%29-blue?style=flat-square)](#лицензия)
+[![Релиз](https://img.shields.io/github/v/release/Norton-Ognev/TunorN?style=flat-square&color=3ddc68&label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/Norton-Ognev/TunorN/releases/latest)
+[![Скачиваний](https://img.shields.io/github/downloads/Norton-Ognev/TunorN/total?style=flat-square&color=3ddc68&label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9)](https://github.com/Norton-Ognev/TunorN/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Norton-Ognev/TunorN/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Norton-Ognev/TunorN/actions/workflows/ci.yml)
+![Платформа](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-24292f?style=flat-square)
+[![Лицензия](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT%20%2B%20GPL%20v3%20%28компоненты%29-blue?style=flat-square)](#лицензия)
 
-**[Скачать](#скачать)** · [Как это работает](#как-это-работает) · [Возможности](#возможности) · [Установка](#установка) · [Android](#android) · [Документация](#документация)
+**[Скачать](#скачать)** · [Как это работает](#как-это-работает) · [Возможности](#возможности) · [Установка](#установка) · [Документация](#документация)
 
-<sub>A Windows, macOS, Linux and Android GUI for sing-box with AmneziaWG (1.0 / 2.0 / 3.x): tunnels, routing rules, guided config generation and OTA updates.</sub>
+<sub>A Windows-only fork of Tunor for sing-box with AmneziaWG (1.0 / 2.0 / 3.x).</sub>
 
 </div>
 
 <br>
+
+> **TunorN поддерживает только Windows 10/11 x64.** Сборок и поддержки TunorN для macOS, Linux и Android в этом форке нет. Упоминания этих платформ ниже относятся к исходному проекту Tunor.
 
 <p align="center">
   <img src="docs/screens/home.png" width="860" alt="Главная: состояние, проверка соединения через каждый туннель, стабильность за сутки">
@@ -36,19 +38,15 @@
   </tr>
 </table>
 
-<p align="center"><sub>Окно версии для macOS и Linux. Снимки сделаны с демонстрационными данными: адреса из диапазонов, отведённых для примеров.</sub></p>
+<p align="center"><sub>Снимки экранов унаследованы от исходного проекта Tunor; интерфейс TunorN поддерживается только на Windows.</sub></p>
 
 ## Скачать
 
 | Система | Файл | |
 |---|---|---|
-| **Windows** 10 / 11, x64 | [`Tunor-Setup.exe`](https://github.com/Vexorter42/Tunor/releases/latest/download/Tunor-Setup.exe) | установщик, нужны права администратора |
-| **macOS**, Apple Silicon (11+) | `Tunor-<версия>-arm64.dmg` | [или одной командой](#установка) |
-| **macOS**, Intel (12+) | `Tunor-<версия>-x64.dmg` | то же |
-| **Linux**, x86-64 | `Tunor-<версия>-x86_64.AppImage` | один файл на любой дистрибутив |
-| **Android** 8+ | `Tunor-android-<версия>-arm64-v8a.apk` | [ранняя версия](#android) |
+| **Windows** 10 / 11, x64 | [`TunorN-Setup.exe`](https://github.com/Norton-Ognev/TunorN/releases/latest/download/TunorN-Setup.exe) | установщик, нужны права администратора |
 
-Файлы для компьютера — на странице [последнего релиза](https://github.com/Vexorter42/Tunor/releases/latest), APK для Android — в [релизах `android-v*`](https://github.com/Vexorter42/Tunor/releases?q=android-v). Программа обновляется сама: с компьютера и с телефона.
+Релизы этого форка содержат только Windows-сборки TunorN.
 
 > До версии 1.10.0 проект назывался **Nyx**; имя сменилось из-за большого числа одноимённых проектов. Старые ссылки на репозиторий продолжают работать.
 
@@ -96,7 +94,7 @@ flowchart LR
 <details open>
 <summary><b>Windows</b></summary>
 
-1. Скачай **`Tunor-Setup.exe`** со страницы [Releases](https://github.com/Vexorter42/Tunor/releases/latest).
+1. Скачай **`TunorN-Setup.exe`** со страницы [Releases](https://github.com/Norton-Ognev/TunorN/releases/latest).
 2. Запусти установщик — нужны права администратора.
 3. Переходи к [первому запуску](#первый-запуск).
 
@@ -104,6 +102,8 @@ flowchart LR
 
 <details>
 <summary><b>macOS</b> (Apple Silicon и Intel)</summary>
+
+Этот раздел относится к исходному проекту Tunor. TunorN для macOS не собирается и не поддерживается.
 
 Проще всего одной командой — она скачает сборку, проверит контрольную сумму, положит рядом с собой и поставит движок:
 
@@ -131,6 +131,8 @@ curl -fsSL https://raw.githubusercontent.com/Vexorter42/Tunor/main/packaging/mac
 
 <details>
 <summary><b>Linux</b> (x86-64)</summary>
+
+Этот раздел относится к исходному проекту Tunor. TunorN для Linux не собирается и не поддерживается.
 
 Скачай **`Tunor-<версия>-x86_64.AppImage`** из релиза — это один файл, который работает на любом дистрибутиве:
 
@@ -168,6 +170,8 @@ sudo setcap cap_net_admin,cap_net_raw+ep ~/.config/tunor/build/sing-box
 <details>
 <summary><b>Android</b> (8.0 и новее)</summary>
 
+Этот раздел и APK относятся к исходному проекту Tunor. Android-сборки TunorN в этом форке нет.
+
 Скачай **`Tunor-android-<версия>-arm64-v8a.apk`** для телефона из [релиза `android-v*`](https://github.com/Vexorter42/Tunor/releases?q=android-v) (`x86_64` нужен только эмулятору), открой его и разреши установку из этого источника. Google Play Protect может спросить, проверить ли приложение: оно не из магазина, поэтому это нормально.
 
 Дальше приложение обновляется само: «Ещё → Обновления». Файл подписан ключом разработчика, и обновление принимается только с тем же ключом. Подробности — в [разделе про Android](#android).
@@ -194,6 +198,8 @@ sudo setcap cap_net_admin,cap_net_raw+ep ~/.config/tunor/build/sing-box
 
 ## Android
 
+> Этот раздел описывает Android-версию исходного проекта Tunor, а не TunorN. В этом форке нет Android-сборки и поддержки Android.
+
 <p align="center">
   <img src="docs/screens/android-home.png" width="250" alt="Android: запасной путь для мобильной сети включён, весь трафик идёт через подписку">&nbsp;&nbsp;
   <img src="docs/screens/android-tunnels.png" width="250" alt="Android: подписка с автовыбором сервера, серверы для обхода помечены">&nbsp;&nbsp;
@@ -217,7 +223,7 @@ sudo setcap cap_net_admin,cap_net_raw+ep ~/.config/tunor/build/sing-box
 
 ## Обновления
 
-Программа сама ищет новую версию при запуске и раз в несколько часов, скачивает сборку для своей системы, сверяет `SHA256` и ставит её. Если GitHub не отвечает за 12 секунд, берётся зеркало. Файлы для компьютера лежат в релизе программы, а APK для Android — в отдельном релизе `android-v*`; в каком именно, приложению говорит общий `version.json`. Как это устроено — в [`docs/updates.md`](docs/updates.md).
+Автоматическое обновление и кнопки проверки обновлений в TunorN отключены. Новую версию Windows-форка нужно установить вручную из его релиза. Описание обновлений исходного Tunor в [`docs/updates.md`](docs/updates.md) к TunorN не относится.
 
 ## Документация
 
@@ -227,7 +233,7 @@ sudo setcap cap_net_admin,cap_net_raw+ep ~/.config/tunor/build/sing-box
 | [`docs/updates.md`](docs/updates.md) | как устроены обновления и манифест `version.json` |
 | [`docs/development.md`](docs/development.md) | сборка из исходников, проверки, устройство репозитория, файлы на диске |
 | [`packaging/README.md`](packaging/README.md) | сборка установщика для Windows |
-| [`android/README.md`](android/README.md) | приложение для Android: что есть, как проверено, как собрать и выпустить |
+| [`android/README.md`](android/README.md) | справка об Android-версии исходного Tunor; не поддерживается TunorN |
 | [`tutorial/video/README.md`](tutorial/video/README.md) | как собираются ролики из анимаций обучения |
 | [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | сторонние компоненты и их лицензии |
 

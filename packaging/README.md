@@ -1,7 +1,9 @@
 # Сборка релиза
 
-Три файла: `stage.py` собирает дерево для установщика, `gen_config.py` делает стартовый
-`config.json`, `tunor.iss` пакует всё в `Tunor-Setup.exe`.
+Этот репозиторий — Windows-форк TunorN. Здесь собирается только установщик для Windows x64; другие платформы этим форком не поддерживаются.
+
+Скрипт `stage.py` собирает дерево установщика, `gen_config.py` создаёт стартовый
+`config.json`, а `tunorn.iss` пакует TunorN в `TunorN-Setup.exe`.
 
 ## Что нужно
 
@@ -69,7 +71,9 @@ ISCC packaging/tunor.iss
 | `TUNOR_WARPSCOUT` | собранный Windows `warpscout.exe` | `<TUNOR_OUT>/warpscout.exe` |
 | `TUNOR_WARPSCOUT_LICENSES` | лицензии Go-зависимостей WARPSCOUT | `<TUNOR_OUT>/warpscout-licenses` |
 
-## macOS
+## macOS (исходный проект, не поддерживается TunorN)
+
+Инструкции ниже сохранены из документации исходного проекта Tunor и не относятся к сборке этого Windows-форка.
 
 Бандл собирается где угодно, а **раздаётся только собранный на маке**: `codesign`
 есть лишь там, а .NET подписывает один исполняемый файл и не запечатывает бандл —
