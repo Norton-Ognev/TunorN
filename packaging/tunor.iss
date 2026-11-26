@@ -74,6 +74,7 @@ Type: files; Name: "{autodesktop}\SSnet.lnk"
 Source: "{#StageDir}\ui\*"; DestDir: "{app}\ui"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "{#StageDir}\build\*.bat"; DestDir: "{app}\build"; Flags: ignoreversion
 Source: "{#StageDir}\build\restart-headless.vbs"; DestDir: "{app}\build"; Flags: ignoreversion
+Source: "{#StageDir}\build\warpscout.exe"; DestDir: "{app}\build"; Flags: ignoreversion
 ; sing-box: keep the installed engine if present. It is usually running (locked),
 ; and skipping it means an update never drops the tunnel. Bumping the engine is a
 ; deliberate action — switch both lines below to `ignoreversion` and add a sing-box

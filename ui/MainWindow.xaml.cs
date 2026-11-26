@@ -21,14 +21,15 @@ public partial class MainWindow : Window
     private readonly LogsPage _logs = new();
     private readonly ConnectionsPage _connections = new();
     private readonly AppsPage _appsPage = new();
-    private readonly AutostartPage _autostart = new();
 
     private TrayIcon? _tray;
+    private bool _restoreWhenLoaded;
 
     public MainWindow()
     {
         FrameChrome.Apply(this);
         InitializeComponent();
+        Title = AppIdentity.Name;
         DialogHost.Attach(this, AppRoot, DialogLayers);
         PageHost.Content = _home;
         VersionLabel.Text = "v" + Services.UpdateService.CurrentVersionString;
@@ -65,7 +66,10 @@ public partial class MainWindow : Window
         if (App.IsAutostart)
         {
             // Prevent flashing window: hide before it shows.
-            WindowState = WindowState.Minimized;
+            // Do not start minimized while hidden. Windows can restore the hidden
+            // minimized HWND to its tiny taskbar representation instead of the saved
+            // window bounds after logon.
+            WindowState = WindowState.Normal;
             ShowInTaskbar = false;
             Visibility = Visibility.Hidden;
 
@@ -79,10 +83,14 @@ public partial class MainWindow : Window
             _tray.Show();
             if (App.IsAutostart) Hide();
             else ShowFirstRunIfNeeded();
+            if (_restoreWhenLoaded)
+            {
+                _restoreWhenLoaded = false;
+                RestoreWindow();
+            }
             TryShowWhatsNew();
 
             _ = ListsUpdater.RunIfDueAsync();
-            UpdateWatcher.Start();
         };
 
         Closing += OnClosing;
@@ -108,32 +116,10 @@ public partial class MainWindow : Window
         catch { /* the notes are a courtesy; nothing here is worth a failure */ }
     }
 
-    /// <summary>
-    /// First launch after an install: the terms, then the tutorial. Passing it is a gate —
-    /// without it the app closes again. Someone who used the program before is not stopped here;
-    /// the Home page offers them the tutorial once.
-    /// </summary>
+    /// <summary>The first-run tutorial is optional; it remains available from Settings.</summary>
     private void ShowFirstRunIfNeeded()
     {
-        try
-        {
-            if (TutorialState.Needed(SettingsService.Load(), Course.Load().Version) != TutorialNeed.Required) return;
-
-            TutorialState.MarkRequired();
-            var tutorial = new TutorialDialog(required: true) { Owner = this };
-            tutorial.ShowDialog();
-
-            if (!tutorial.Completed)
-            {
-                _forceExit = true;
-                Close();
-                return;
-            }
-
-            // Rule lists may have been downloaded during the wizard.
-            _rules.Reload();
-        }
-        catch { /* never block the UI on the wizard */ }
+        // Keep the first-run entry point so any future optional welcome screen can live here.
     }
 
     private DateTime _lastResumeRestart = DateTime.MinValue;
@@ -176,10 +162,16 @@ public partial class MainWindow : Window
     /// <summary>Brings the window back from the tray / minimized / hidden state.</summary>
     public void RestoreWindow()
     {
+        if (!IsLoaded)
+        {
+            _restoreWhenLoaded = true;
+            return;
+        }
+
         ShowInTaskbar = true;
-        Visibility = Visibility.Visible;
-        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        WindowState = WindowState.Normal;
         Show();
+        Visibility = Visibility.Visible;
         Activate();
         Topmost = true;
         Topmost = false;
@@ -235,7 +227,6 @@ public partial class MainWindow : Window
             "logs" => _logs,
             "connections" => _connections,
             "apps" => _appsPage,
-            "autostart" => _autostart,
             _ => _home,
         };
     }

@@ -102,6 +102,9 @@ public static class UpdateService
     /// <summary>Fetches version.json from the latest GitHub release — from GitHub, or through the mirror if it does not answer.</summary>
     public static async Task<UpdateInfo> CheckAsync()
     {
+        if (AppIdentity.IsIsolated)
+            return new UpdateInfo { Error = "Обновления отключены в отдельной тестовой сборке TunorN." };
+
         var cfg = UpdateConfig.Load();
         if (string.IsNullOrWhiteSpace(cfg.Repo) || cfg.Repo.Contains("CHANGEME"))
             return new UpdateInfo { Error = "Не задан GitHub-репозиторий в update.json" };
@@ -193,6 +196,9 @@ public static class UpdateService
     public static async Task<(bool ok, string message)> DownloadAndApplyAsync(
         UpdateInfo info, IProgress<double>? progress = null)
     {
+        if (AppIdentity.IsIsolated)
+            return (false, "Обновления отключены в отдельной тестовой сборке TunorN.");
+
         var cfg = UpdateConfig.Load();
         try
         {

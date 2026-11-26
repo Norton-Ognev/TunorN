@@ -36,7 +36,7 @@ public class TrayIcon : IDisposable
         _icon = new NotifyIcon
         {
             Icon = BuildIcon(false),
-            Text = "Tunor — отключено",
+            Text = AppIdentity.Name + " — отключено",
             Visible = false,
         };
 
@@ -111,7 +111,7 @@ public class TrayIcon : IDisposable
             var cut = text.LastIndexOf(' ', max);
             text = text[..(cut > 120 ? cut : max)] + "…";
         }
-        try { _icon.ShowBalloonTip(8000, title, text + "\nПодробности — в окне Tunor.", ToolTipIcon.Warning); }
+        try { _icon.ShowBalloonTip(8000, title, text + "\nПодробности — в окне " + AppIdentity.Name + ".", ToolTipIcon.Warning); }
         catch { /* notifications may be disabled; the home screen still shows it */ }
     }
 
@@ -121,7 +121,7 @@ public class TrayIcon : IDisposable
         _icon.Icon = BuildIcon(running);
         old?.Dispose();
 
-        _icon.Text = running ? "Tunor — подключено" : "Tunor — отключено";
+        _icon.Text = running ? AppIdentity.Name + " — подключено" : AppIdentity.Name + " — отключено";
         _miStatus.Text = running ? "Подключено" : "Отключено";
         _miStatus.ForeColor = running ? Accent : DimC;
         _miStart.Enabled = !running;

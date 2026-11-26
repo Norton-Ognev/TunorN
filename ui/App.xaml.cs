@@ -18,8 +18,8 @@ public partial class App : Application
 
     // Single-instance: the mutex also lets the Inno Setup installer (AppMutex) detect
     // and close a running instance during a silent OTA update.
-    private const string MutexName = "Tunor_AppMutex";
-    private const string ShowEventName = "Tunor_ShowEvent";
+    private static string MutexName => Services.AppIdentity.Name + "_AppMutex";
+    private static string ShowEventName => Services.AppIdentity.Name + "_ShowEvent";
     private static Mutex? _mutex;
     private static EventWaitHandle? _showEvent;
 
@@ -55,7 +55,7 @@ public partial class App : Application
         }
         catch { }
 
-        Services.AppLog.Write($"=== Tunor {Services.UpdateService.CurrentVersionString} запущен · {Environment.OSVersion} ===");
+        Services.AppLog.Write($"=== {Services.AppIdentity.Name} {Services.UpdateService.CurrentVersionString} запущен · {Environment.OSVersion} ===");
         base.OnStartup(e);
     }
 
@@ -152,10 +152,23 @@ public partial class App : Application
             try
             {
                 if (!_showEvent.WaitOne()) break;
-                Dispatcher.BeginInvoke(new Action(() =>
-                    (Current.MainWindow as MainWindow)?.RestoreWindow()));
+                Dispatcher.BeginInvoke(new Action(RestoreWhenReady));
             }
             catch { break; }
+        }
+    }
+
+    /// <summary>A second launch can signal before StartupUri has created the first window.</summary>
+    private async void RestoreWhenReady()
+    {
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            if (Current.MainWindow is MainWindow window)
+            {
+                window.RestoreWindow();
+                return;
+            }
+            await Task.Delay(50);
         }
     }
 }

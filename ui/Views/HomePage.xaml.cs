@@ -16,14 +16,11 @@ public partial class HomePage : UserControl
     {
         InitializeComponent();
         ProcessService.StatusChanged += (_, _) => Dispatcher.Invoke(UpdateState);
-        UpdateWatcher.Changed += (_, _) => Dispatcher.BeginInvoke(new Action(ShowUpdate));
         HealthMonitor.Updated += () => Dispatcher.BeginInvoke(new Action(RefreshHealth));
         Loaded += (_, _) =>
         {
             RefreshHealth();
             UpdateState();
-            ShowUpdate();
-            VersionText.Text = "Текущая версия: " + Services.UpdateService.CurrentVersionString;
             RefreshVpnList();
         };
     }
@@ -193,8 +190,7 @@ public partial class HomePage : UserControl
 
         if (warp?.Status == "fail")
             return "WARP не отвечает. Чаще всего конфиг устарел — сгенерируй новый в боте и перетащи .conf на окно. " +
-                   "Если и новый не отвечает, сеть может блокировать WireGuard: попробуй конфиг с AmneziaWG 2.0 или 3.x. " +
-                   "Либо другую точку выхода — кнопка «Точка выхода WARP» ниже.";
+                   "Если и новый не отвечает, сеть может блокировать WireGuard: попробуй конфиг с AmneziaWG 2.0 или 3.x.";
         if (geo?.Status == "fail")
             return "geo не отвечает — сервер geo недоступен или конфиг устарел. WARP при этом работает.";
         if (warp?.Status == "ok" && direct?.Status == "ok" && warp.Country == direct.Country)
@@ -242,9 +238,6 @@ public partial class HomePage : UserControl
         catch { }
         UpdateDpiHint();
     }
-
-    private void WarpPoint_Click(object sender, RoutedEventArgs e)
-        => new WarpEndpointDialog { Owner = Window.GetWindow(this) }.ShowDialog();
 
     // ------------------------------------------------------------ stability
 
@@ -320,13 +313,14 @@ public partial class HomePage : UserControl
                    "открой «Конфиги» → warp.conf или перетащи .conf на окно.";
         else if (warp.Placeholder)
             text = "Конфиг WARP ещё не заполнен — весь трафик идёт напрямую, мимо туннеля. " +
-                   "Сгенерируй конфиг и перетащи .conf на окно (или вставь в «Конфиги» → warp.conf).";
+                   "Нажми «Найти быстрый WARP» или добавь свой .conf через файл или раздел «Конфиги» → warp.conf.";
         else if (geo.Problem != null)
             text = $"geo.conf не подходит: {geo.Problem}. geo выключен, его правила пока идут через WARP — " +
                    "всё остальное работает. Исправь в «Конфиги» → geo.conf.";
-        else if (geo.Placeholder)
-            text = "Конфиг geo не заполнен — правила geo-* пока идут через WARP. " +
-                   "Это нормально: geo нужен, только если важна страна выхода.";
+        GeoConfigHint.Text = geo.Placeholder
+            ? "Конфиг geo не заполнен — правила geo-* пока идут через WARP. Это нормально: geo нужен, только если важна страна выхода."
+            : "";
+        GeoConfigHint.Visibility = geo.Placeholder ? Visibility.Visible : Visibility.Collapsed;
 
         SetupWarningText.Text = text ?? "";
         SetupWarning.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
@@ -358,10 +352,9 @@ public partial class HomePage : UserControl
         BtnStop.IsEnabled = !busy && ProcessService.IsRunning;
     }
 
-    private void BtnGenWarp_Click(object sender, RoutedEventArgs e)
+    private void BtnFindWarp_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = GenerateConfigDialog.ForWarp();
-        dlg.Owner = Window.GetWindow(this);
+        var dlg = new WarpScoutDialog { Owner = Window.GetWindow(this) };
         dlg.ShowDialog();
     }
 
@@ -413,84 +406,6 @@ public partial class HomePage : UserControl
         dlg.ShowDialog();
     }
 
-    // ------------------------------------------------------------ a new version
-
-    /// <summary>Shows or hides the green banner, from what the background check has found.</summary>
-    private void ShowUpdate()
-    {
-        var found = UpdateWatcher.Available;
-        UpdateBanner.Visibility = found == null ? Visibility.Collapsed : Visibility.Visible;
-        if (found == null) return;
-
-        UpdateBannerTitle.Text = $"Доступна версия {found.Latest}";
-        var headline = FirstLine(found.Notes);
-        UpdateBannerText.Text = $"Сейчас {found.Current}" + (headline.Length > 0 ? " · " + headline : "");
-    }
-
-    /// <summary>The first line of the release notes, which is the headline — and no more than a line or two.</summary>
-    private static string FirstLine(string text)
-    {
-        var at = text.IndexOfAny(new[] { '\r', '\n' });
-        var line = (at < 0 ? text : text[..at]).Trim();
-        if (line.Length <= 140) return line;
-        var cut = line.LastIndexOf(' ', 140);
-        return line[..(cut > 60 ? cut : 140)].TrimEnd(',', ';', ':', ' ') + "…";
-    }
-
-    private void BtnUpdateNow_Click(object sender, RoutedEventArgs e)
-    {
-        if (UpdateWatcher.Available is { } found) ShowUpdateDialog(found);
-    }
-
-    /// <summary>The dialog with the release notes and the install button, shared by both ways in.</summary>
-    private void ShowUpdateDialog(UpdateInfo info)
-    {
-        UpdateStatus.Text = $"Доступна версия {info.Latest}";
-
-        var dlg = new UpdateDialog(info) { Owner = Window.GetWindow(this) };
-        dlg.ShowDialog();
-
-        if (dlg.InstallStarted)
-            (Window.GetWindow(this) as MainWindow)?.ShutdownForUpdate();
-        else
-            UpdateStatus.Text = $"Доступна версия {info.Latest} — обновление отложено";
-    }
-
-    private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
-    {
-        BtnCheckUpdate.IsEnabled = false;
-        UpdateStatus.Text = "Проверяем…";
-        try
-        {
-            var info = await Services.UpdateService.CheckAsync();
-            if (!string.IsNullOrEmpty(info.Error))
-            {
-                UpdateStatus.Text = "Ошибка проверки";
-                Msg.Show(info.Error, "Обновление", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            // What was found here is what the banner shows too.
-            UpdateWatcher.Set(info.Available ? info : null);
-
-            if (!info.Available)
-            {
-                UpdateStatus.Text = $"Установлена последняя версия ({info.Current})";
-                return;
-            }
-
-            ShowUpdateDialog(info);
-        }
-        catch (Exception ex)
-        {
-            UpdateStatus.Text = "Ошибка";
-            Msg.Show(ex.Message, "Обновление", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            BtnCheckUpdate.IsEnabled = true;
-        }
-    }
-
     private void BtnSupport_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -502,10 +417,6 @@ public partial class HomePage : UserControl
     }
 
     private void OpenAppFolder_Click(object s, RoutedEventArgs e) => Open(Paths.AppRoot);
-    private void OpenSettingsFile_Click(object s, RoutedEventArgs e) => Open(Paths.SettingsJson);
-    private void OpenConfigFile_Click(object s, RoutedEventArgs e) => Open(Paths.ConfigJson);
-    private void OpenRulesFile_Click(object s, RoutedEventArgs e) => Open(Paths.RulesJson);
-
     private void Open(string path)
     {
         try

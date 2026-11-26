@@ -2,6 +2,9 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Diagnostics;
+using System.IO;
 using Tunor.Services;
 
 namespace Tunor.Views;
@@ -23,13 +26,13 @@ public partial class SettingsPage : UserControl
         try
         {
             _settings = SettingsService.Load();
+            RefreshAutostart();
             ChkTun.IsChecked = _settings.Tun;
             ChkProxy.IsChecked = _settings.Proxy;
             ChkLogging.IsChecked = _settings.Logging;
             BuildFinalChoices();
             ChkWatchdog.IsChecked = _settings.Watchdog;
             ChkAutoLists.IsChecked = _settings.AutoUpdateLists;
-            ChkAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
             ChkHealth.IsChecked = _settings.HealthNotify;
             foreach (ComboBoxItem item in CmbLogLevel.Items)
                 item.IsSelected = (string?)item.Tag == AppSettings.NormalizeLevel(_settings.LogLevel);
@@ -40,6 +43,50 @@ public partial class SettingsPage : UserControl
         finally { _loading = false; }
     }
 
+    private void RefreshAutostart()
+    {
+        var installed = TaskService.IsInstalled();
+        AutostartDot.Fill = Ui.Solid(installed ? "SuccessBrush" : "DangerBrush");
+        AutostartState.Text = installed ? "Установлено" : "Не установлено";
+        BtnInstallAutostart.IsEnabled = !installed;
+        BtnDeleteAutostart.IsEnabled = installed;
+    }
+
+    private async void InstallAutostart_Click(object sender, RoutedEventArgs e)
+    {
+        AutostartStatus.Text = "Создаём задачу…";
+        var (ok, output) = await TaskService.InstallAsync();
+        AutostartStatus.Text = ok ? $"Готово · {DateTime.Now:HH:mm:ss}" : "Не удалось создать задачу";
+        if (!ok) Msg.Show(string.IsNullOrWhiteSpace(output) ? "schtasks вернул ошибку" : output,
+            "schtasks /create", MessageBoxButton.OK, MessageBoxImage.Warning);
+        RefreshAutostart();
+    }
+
+    private async void DeleteAutostart_Click(object sender, RoutedEventArgs e)
+    {
+        AutostartStatus.Text = "Удаляем задачу…";
+        var (ok, output) = await TaskService.DeleteAsync();
+        AutostartStatus.Text = ok ? $"Готово · {DateTime.Now:HH:mm:ss}" : "Не удалось удалить задачу";
+        if (!ok) Msg.Show(string.IsNullOrWhiteSpace(output) ? "schtasks вернул ошибку" : output,
+            "schtasks /delete", MessageBoxButton.OK, MessageBoxImage.Warning);
+        RefreshAutostart();
+    }
+
+    private void OpenAppFolder_Click(object s, RoutedEventArgs e) => Open(Paths.AppRoot);
+    private void OpenSettingsFile_Click(object s, RoutedEventArgs e) => Open(Paths.SettingsJson);
+    private void OpenConfigFile_Click(object s, RoutedEventArgs e) => Open(Paths.ConfigJson);
+    private void OpenRulesFile_Click(object s, RoutedEventArgs e) => Open(Paths.RulesJson);
+
+    private static void Open(string path)
+    {
+        try
+        {
+            if (File.Exists(path) || Directory.Exists(path))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
+        }
+        catch { }
+    }
+
     private void Toggle_Changed(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
@@ -48,7 +95,6 @@ public partial class SettingsPage : UserControl
         _settings.Logging = ChkLogging.IsChecked == true;
         _settings.Watchdog = ChkWatchdog.IsChecked == true;
         _settings.AutoUpdateLists = ChkAutoLists.IsChecked == true;
-        _settings.AutoCheckUpdates = ChkAutoUpdate.IsChecked == true;
         _settings.HealthNotify = ChkHealth.IsChecked == true;
         Persist();
     }

@@ -6,6 +6,7 @@
 ## Что нужно
 
 - [.NET SDK 8+](https://dotnet.microsoft.com/download)
+- Go 1.26.3+ (builds the bundled Windows endpoint scanner from `third_party/warpscout`)
 - [Inno Setup 6](https://jrsoftware.org/isdl.php) — нужен `ISCC.exe`
 - Python 3
 - Рабочая копия установленного Tunor: из неё берутся движок, вспомогательные скрипты
@@ -45,14 +46,15 @@ Linux и значок в трее — каждое из них возможно�
 #    и #define MyAppVersion в packaging/tunor.iss — они должны совпадать
 
 # 2. сборка приложения
-cd ui
-dotnet publish -c Release -r win-x64 --self-contained true
+dotnet publish ui -c Release -r win-x64 --self-contained true
 
-# 3. дерево установщика (по умолчанию в build-out/dist)
-cd ..
+# 3. собрать сканер WARP
+powershell -ExecutionPolicy Bypass -File packaging/build_warpscout.ps1
+
+# 4. дерево установщика (по умолчанию в build-out/dist)
 python packaging/stage.py
 
-# 4. установщик (по умолчанию в build-out/out)
+# 5. установщик (по умолчанию в build-out/out)
 ISCC packaging/tunor.iss
 ```
 
@@ -64,6 +66,8 @@ ISCC packaging/tunor.iss
 | `TUNOR_PUB` | откуда брать опубликованный интерфейс | `<репозиторий>/ui/bin/Release/net8.0-windows/win-x64/publish` |
 | `TUNOR_OUT` | куда складывать результат | `<репозиторий>/build-out` |
 | `TUNOR_ENGINE` | конкретный `sing-box.exe` | `TUNOR_APP/build/sing-box.exe` |
+| `TUNOR_WARPSCOUT` | собранный Windows `warpscout.exe` | `<TUNOR_OUT>/warpscout.exe` |
+| `TUNOR_WARPSCOUT_LICENSES` | лицензии Go-зависимостей WARPSCOUT | `<TUNOR_OUT>/warpscout-licenses` |
 
 ## macOS
 

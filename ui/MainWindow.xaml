@@ -73,8 +73,6 @@
                                  GroupName="Nav" Checked="Nav_Checked" Tag="connections"/>
                     <RadioButton x:Name="NavLogs" Content="Логи" Style="{StaticResource NavButton}"
                                  GroupName="Nav" Checked="Nav_Checked" Tag="logs"/>
-                    <RadioButton x:Name="NavAutostart" Content="Автозапуск" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="autostart"/>
                 </StackPanel>
             </DockPanel>
         </Border>

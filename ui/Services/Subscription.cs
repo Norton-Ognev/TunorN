@@ -64,6 +64,7 @@ public static class Subscription
     /// <summary>Downloads the list and reads every link in it that this engine can use.</summary>
     public static async Task<Result> FetchAsync(string url)
     {
+        url = url.Trim();
         if (!LooksLikeSubscription(url)) return Bad("это не похоже на адрес подписки");
 
         HttpResponseMessage resp;
@@ -71,8 +72,7 @@ public static class Subscription
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, url.Trim());
-            // Some providers answer differently, or not at all, without a client name.
-            req.Headers.TryAddWithoutValidation("User-Agent", "Tunor/" + Version);
+            req.Headers.TryAddWithoutValidation("User-Agent", "v2rayN/7.0");
             resp = await Http.SendAsync(req);
             body = await resp.Content.ReadAsStringAsync();
         }

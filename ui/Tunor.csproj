@@ -36,6 +36,12 @@
     <DeterministicSourcePaths>true</DeterministicSourcePaths>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(TunorVariant)' == 'TunorN'">
+    <AssemblyName>TunorN</AssemblyName>
+    <Product>TunorN</Product>
+    <Description>Изолированная тестовая сборка Tunor с поиском быстрого WARP</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
   </ItemGroup>

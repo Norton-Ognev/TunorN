@@ -56,6 +56,25 @@ Tunor **не аффилирован** с проектом sing-box, его ав�
 
 ---
 
+## WARPSCOUT (поиск узлов WARP)
+
+В Windows-сборку входит `build/warpscout.exe`, собранный из исходников в
+`third_party/warpscout` для Windows x64. Исходный проект: https://github.com/vernette/warpscout.
+
+- **Автор:** Nikita S.
+- **Лицензия:** MIT; полный текст также установлен в `licenses/warpscout-LICENSE.txt`.
+- **Сборка:** Go 1.26.3+, `CGO_ENABLED=0`, версии модулей зафиксированы в
+  `third_party/warpscout/go.mod` и `go.sum`.
+- **Зависимости:** уведомления и тексты лицензий автоматически собираются `go-licenses`
+  и устанавливаются в `licenses/warpscout-dependencies`.
+- **Локальные изменения:** исходный код warpscout не изменён; Tunor запускает его CLI
+  локально и читает поток JSON-прогресса и результата.
+
+WARPSCOUT обращается к API Cloudflare для регистрации WARP-устройства и проверки узлов.
+Секрет аккаунта хранится в `%LOCALAPPDATA%\Tunor` и не включается в отчёты Tunor.
+
+---
+
 ## Bouncy Castle (сборки для macOS и Linux)
 
 В сборки для macOS и Linux входит библиотека `BouncyCastle.Cryptography` 2.4.0 — через неё

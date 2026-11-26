@@ -1,0 +1,43 @@
+<v:DialogPanel x:Class="Tunor.Views.WarpScoutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Tunor.Views"
+        Title="Поиск быстрого WARP"
+        Width="560" Height="440"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Быстрый WARP" Style="{StaticResource H1}"/>
+            <TextBlock Style="{StaticResource Dim}" Margin="0,7,0,0" TextWrapping="Wrap"
+                       Text="Tunor проверит доступные AmneziaWG-узлы Cloudflare, измерит задержку и потери внутри туннеля и подготовит конфиг для лучшего рабочего узла. Первое сканирование может занять несколько минут."/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+            <ProgressBar x:Name="ScanProgress" Height="8" IsIndeterminate="True"/>
+            <TextBlock x:Name="StatusText" Text="Готов к сканированию" Style="{StaticResource Dim}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+            <Border x:Name="ResultCard" Style="{StaticResource Card}" Margin="0,18,0,0" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Лучший найденный узел" Style="{StaticResource H2}"/>
+                    <TextBlock x:Name="EndpointText" FontSize="15" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="MetricsText" Style="{StaticResource Dim}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="PrivacyText" Style="{StaticResource Dim}" Margin="0,14,0,0"
+                       TextWrapping="Wrap" Visibility="Collapsed"
+                       Text="Для сканирования создаётся отдельный аккаунт Cloudflare WARP. Его ключи и токен хранятся локально и не попадают в отчёты Tunor. Если API Cloudflare недоступен, регистрация может пройти через relay warpscout."/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="ScanButton" Content="Найти узел" Style="{StaticResource PrimaryButton}"
+                    MinWidth="140" Click="Scan_Click"/>
+            <Button x:Name="ApplyButton" Content="Применить конфиг" Style="{StaticResource PrimaryButton}"
+                    MinWidth="160" Margin="8,0,0,0" Click="Apply_Click" IsEnabled="False"/>
+            <Button x:Name="CloseButton" Content="Закрыть" Style="{StaticResource SecondaryButton}"
+                    MinWidth="100" Margin="8,0,0,0" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</v:DialogPanel>

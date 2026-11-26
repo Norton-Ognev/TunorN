@@ -12,9 +12,13 @@
       "title": "Настройка",
       "lead": "Два шага, чтобы всё заработало. Оба можно сделать и позже",
       "lists": "Списки доменов решают, что пойдёт через туннель. Они не входят в установщик: Tunor скачивает их из первоисточника (itdoginfo/allow-domains) через зеркало. Загрузка начнётся сама; не скачалось — нажми кнопку ещё раз.",
-      "bot": "Конфиг WARP берётся у Telegram-бота, это бесплатно: открой @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG (версия AWG любая). Бот пришлёт файл .conf.",
+      "bot": {
+        "w": "На Windows Tunor сам проверит узлы Cloudflare: на Главной нажми «Найти быстрый WARP». Также можно вручную получить .conf у @warp_generator_bot.",
+        "m": "Конфиг WARP можно бесплатно получить у Telegram-бота: открой @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG. Бот пришлёт файл .conf.",
+        "l": "Конфиг WARP можно бесплатно получить у Telegram-бота: открой @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG. Бот пришлёт файл .conf."
+      },
       "add": {
-        "w": "Файл .conf перетащи на окно Tunor или нажми «Добавить файл .conf» на Главной.",
+        "w": "Можно использовать встроенный мастер «Найти быстрый WARP» или добавить свой файл .conf: перетащи его на окно Tunor либо нажми «Добавить файл .conf» на Главной.",
         "m": "Файл .conf добавь в разделе «Туннели» кнопкой «Добавить .conf».",
         "l": "Файл .conf добавь в разделе «Туннели» кнопкой «Добавить .conf»."
       },
@@ -78,7 +82,11 @@
       "lead": "Без конфига туннелю нечем работать. Это первый шаг.",
       "scene": "config",
       "points": [
-        "WARP: открой в Telegram бота @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG — бот пришлёт файл .conf.",
+        {
+          "w": "На Windows нажми на Главной «Найти быстрый WARP»: Tunor проверит узлы Cloudflare и создаст конфиг. Для ручной настройки можно взять .conf у @warp_generator_bot.",
+          "m": "WARP: открой в Telegram бота @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG — бот пришлёт файл .conf.",
+          "l": "WARP: открой в Telegram бота @warp_generator_bot, выбери Cloudflare WARP и формат AmneziaWG — бот пришлёт файл .conf."
+        },
         {
           "w": "Добавь файл: перетащи его на окно Tunor или нажми «Добавить файл .conf» на Главной.",
           "m": "Добавь файл: раздел «Туннели» → «Добавить .conf».",
@@ -96,7 +104,11 @@
           "q": "Где взять бесплатный конфиг WARP?",
           "a": ["Tunor создаёт его сам при первом запуске", "У Telegram-бота @warp_generator_bot", "На сайте проекта Tunor на GitHub"],
           "ok": 1,
-          "why": "Tunor конфиги не выдаёт. Файл .conf присылает бот @warp_generator_bot."
+          "why": {
+            "w": "На Windows Tunor умеет сам найти рабочий узел и создать конфиг. Для ручной генерации файл .conf также присылает бот @warp_generator_bot.",
+            "m": "Файл .conf для WARP присылает бот @warp_generator_bot.",
+            "l": "Файл .conf для WARP присылает бот @warp_generator_bot."
+          }
         },
         {
           "q": "Бот прислал файл warp.conf. Что с ним делать?",

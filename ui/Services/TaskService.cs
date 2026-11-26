@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -5,9 +6,10 @@ namespace Tunor.Services;
 
 public static class TaskService
 {
-    public const string TaskName = "Tunor";
+    public static string TaskName => AppIdentity.Name;
     // Task names used by previous versions — cleaned up on (re)install.
-    public static readonly string[] LegacyTaskNames = { "Nyx", "SSnet-UI", "SSnet" };
+    public static readonly string[] LegacyTaskNames = AppIdentity.IsIsolated
+        ? System.Array.Empty<string>() : new[] { "Nyx", "SSnet-UI", "SSnet" };
     public const string AutostartArg = "--autostart";
 
     public static bool IsInstalled() => QueryExists(TaskName);
@@ -20,9 +22,18 @@ public static class TaskService
     /// </summary>
     public static async Task MigrateLegacyAsync()
     {
+        if (AppIdentity.IsIsolated) return;
         try
         {
-            if (IsInstalled()) return;
+            if (IsInstalled())
+            {
+                // Recreate app-owned tasks so they follow this executable when a
+                // portable side-by-side build is replaced or moved. InstallAsync also
+                // normalizes the battery conditions after schtasks writes the task.
+                var (updateOk, updateOutput) = await InstallAsync();
+                if (!updateOk) ProcessService.Note("не удалось обновить задачу автозапуска: " + updateOutput, true);
+                return;
+            }
             if (!System.Array.Exists(LegacyTaskNames, QueryExists)) return;
 
             var (ok, output) = await InstallAsync();
@@ -48,17 +59,62 @@ public static class TaskService
 
             var exe = Paths.UiExe;
             if (string.IsNullOrEmpty(exe))
-                return (false, "Не удалось определить путь к Tunor.exe");
+                return (false, $"Не удалось определить путь к {AppIdentity.Name}.exe");
 
             var trValue = $"\"{exe}\" {AutostartArg}";
-            return RunSchtasks("/create", "/tn", TaskName, "/tr", trValue,
+            var created = RunSchtasks("/create", "/tn", TaskName, "/tr", trValue,
                 "/sc", "onlogon", "/rl", "highest", "/f");
+            if (!created.ok) return created;
+
+            // schtasks creates the right logon trigger and highest run level, but its
+            // defaults vary by Windows version for battery power. Force both battery
+            // conditions off so the task runs and keeps running on a laptop.
+            return SetBatteryConditions(TaskName);
         }
         catch (System.Exception ex)
         {
             return (false, ex.Message);
         }
     });
+
+    private static (bool ok, string output) SetBatteryConditions(string taskName)
+    {
+        object? serviceObject = null;
+        object? folderObject = null;
+        object? taskObject = null;
+        try
+        {
+            var schedulerType = System.Type.GetTypeFromProgID("Schedule.Service");
+            if (schedulerType == null) return (false, "Не удалось подключиться к Планировщику заданий.");
+            serviceObject = System.Activator.CreateInstance(schedulerType);
+            if (serviceObject == null) return (false, "Не удалось создать подключение к Планировщику заданий.");
+
+            dynamic service = serviceObject;
+            service.Connect();
+            folderObject = service.GetFolder("\\");
+            dynamic folder = folderObject;
+            taskObject = folder.GetTask(taskName);
+            dynamic task = taskObject;
+            dynamic definition = task.Definition;
+            dynamic settings = definition.Settings;
+            settings.DisallowStartIfOnBatteries = false;
+            settings.StopIfGoingOnBatteries = false;
+
+            var user = Environment.UserDomainName + "\\" + Environment.UserName;
+            folder.RegisterTaskDefinition(taskName, definition, 6, user, null, 3, null);
+            return (true, "Автозапуск включён, работа от батареи разрешена.");
+        }
+        catch (System.Exception ex)
+        {
+            return (false, "Не удалось настроить запуск от батареи: " + ex.Message);
+        }
+        finally
+        {
+            foreach (var value in new[] { taskObject, folderObject, serviceObject })
+                if (value != null && System.Runtime.InteropServices.Marshal.IsComObject(value))
+                    try { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(value); } catch { }
+        }
+    }
 
     public static Task<(bool ok, string output)> DeleteAsync() => Task.Run<(bool, string)>(() =>
     {

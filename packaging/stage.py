@@ -47,6 +47,9 @@ STAGE = OUT + "/dist"
 ENGINE_VERSION = "1.14.2-lx.11"
 ENGINE_SOURCE = "https://github.com/Leadaxe/sing-box-lx/releases/tag/v" + ENGINE_VERSION
 SINGBOX_LX = os.environ.get("TUNOR_ENGINE", APP + "/build/sing-box.exe").replace("\\", "/")
+WARPSCOUT = os.environ.get("TUNOR_WARPSCOUT", OUT + "/warpscout.exe").replace("\\", "/")
+WARPSCOUT_LICENSES = os.environ.get(
+    "TUNOR_WARPSCOUT_LICENSES", OUT + "/warpscout-licenses").replace("\\", "/")
 
 sys.path.insert(0, HERE)
 from gen_config import build as gen_build
@@ -82,6 +85,12 @@ for d in ("", "/ui", "/build", "/data/rulesets"):
 if not os.path.isdir(PUB):
     sys.exit(f"no published build at {PUB}\n"
              f"run first:  dotnet publish -c Release -r win-x64 --self-contained true")
+if not os.path.isfile(WARPSCOUT):
+    sys.exit(f"no WARPSCOUT binary at {WARPSCOUT}\n"
+             f"run first:  powershell -ExecutionPolicy Bypass -File packaging/build_warpscout.ps1")
+if not os.path.isdir(WARPSCOUT_LICENSES):
+    sys.exit(f"no WARPSCOUT dependency licenses at {WARPSCOUT_LICENSES}\n"
+             f"rebuild WARPSCOUT with packaging/build_warpscout.ps1")
 for name in os.listdir(PUB):
     s, d = os.path.join(PUB, name), os.path.join(STAGE + "/ui", name)
     shutil.copy2(s, d) if os.path.isfile(s) else shutil.copytree(s, d)
@@ -136,6 +145,8 @@ json.dump({"repo": "Vexorter42/Tunor", "mirror": "https://gh-proxy.com/"},
 
 # 3. sing-box = sing-box-lx (AmneziaWG 1.0/2.0/3.x) + helper scripts
 shutil.copy2(SINGBOX_LX, STAGE + "/build/sing-box.exe")
+shutil.copy2(WARPSCOUT, STAGE + "/build/warpscout.exe")
+print("copied WARPSCOUT Windows x64")
 engine_sha = sha256(STAGE + "/build/sing-box.exe")
 # Which engine this is, without running it: the app reads this in its problem report,
 # and compares the hash with the file it actually has.
@@ -157,6 +168,8 @@ print("rulesets: not bundled (downloaded on first run)")
 # 4b. GPL compliance: licence texts + third-party notices
 shutil.copytree(REPO + "/licenses", STAGE + "/licenses",
                 ignore=shutil.ignore_patterns("THIRD-PARTY-NOTICES.md"))
+shutil.copytree(WARPSCOUT_LICENSES, STAGE + "/licenses/warpscout-dependencies",
+                dirs_exist_ok=True)
 shutil.copy2(REPO + "/THIRD-PARTY-NOTICES.md", STAGE + "/THIRD-PARTY-NOTICES.md")
 print("copied licences:", os.listdir(STAGE + "/licenses"))
 
@@ -186,7 +199,7 @@ print(f"sanitized rules.json: {len(rules)} groups kept"
 warp_tmpl = "\n".join([
     "[Interface]",
     "# TUNOR-PLACEHOLDER - not a working tunnel. Replace this file with a real config:",
-    "# generate one via @warp_generator_bot (AmneziaWG, AWG 1.0 / 2.0 / 3.x) and paste it here.",
+    "# use Tunor's WARPSCOUT finder on Windows or add a config from @warp_generator_bot.",
     "PrivateKey = " + rnd_key(),
     "Address = 172.16.0.2, 2606:4700:110:0000:0000:0000:0000:0001",
     "DNS = 1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001",

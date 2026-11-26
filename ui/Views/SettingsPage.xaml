@@ -10,6 +10,27 @@
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
+                    <TextBlock Text="Автозапуск" Style="{StaticResource H2}"/>
+                    <TextBlock Text="Запуск sing-box при входе в Windows через планировщик задач"
+                               Style="{StaticResource Dim}" Margin="0,4,0,16" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Ellipse x:Name="AutostartDot" Width="10" Height="10" Fill="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="AutostartState" Text="Не установлено" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="При входе пользователя Tunor стартует свёрнутым в трей, ждёт 5 секунд и автоматически перезапускает sing-box."
+                               Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="BtnInstallAutostart" Content="✓ Включить автозапуск" Style="{StaticResource PrimaryButton}"
+                                Click="InstallAutostart_Click" Margin="0,0,8,0" MinWidth="200"/>
+                        <Button x:Name="BtnDeleteAutostart" Content="✕ Выключить автозапуск" Style="{StaticResource DangerButton}"
+                                Click="DeleteAutostart_Click" MinWidth="200"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AutostartStatus" Margin="0,12,0,0" Style="{StaticResource Dim}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
                     <TextBlock Text="Режимы работы" Style="{StaticResource H2}"/>
 
                     <CheckBox x:Name="ChkTun" Content="TUN  — системный сетевой интерфейс"
@@ -35,11 +56,6 @@
                     <CheckBox x:Name="ChkAutoLists" Content="Обновлять списки правил раз в неделю"
                               Margin="0,12,0,0" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
                     <TextBlock x:Name="ListsAgeText" Text="Скачиваются в фоне через зеркало"
-                               Style="{StaticResource Dim}" Margin="26,2,0,0" TextWrapping="Wrap"/>
-
-                    <CheckBox x:Name="ChkAutoUpdate" Content="Искать обновления программы"
-                              Margin="0,12,0,0" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
-                    <TextBlock Text="При запуске и дальше раз в несколько часов. Нашлась новая версия — на главной появится зелёная кнопка «Обновиться»"
                                Style="{StaticResource Dim}" Margin="26,2,0,0" TextWrapping="Wrap"/>
 
                     <CheckBox x:Name="ChkHealth" Content="Следить за туннелями и сообщать, если один перестал отвечать"
@@ -82,6 +98,18 @@
                     <StackPanel x:Name="FinalChoices"/>
                     <TextBlock x:Name="FinalHint" Style="{StaticResource Dim}"
                                Margin="26,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Быстрые ссылки" Style="{StaticResource H2}"/>
+                    <UniformGrid Columns="2" Margin="0,12,0,0">
+                        <Button Content="Открыть папку приложения" Style="{StaticResource SecondaryButton}" Click="OpenAppFolder_Click" Margin="0,4,4,4"/>
+                        <Button Content="Открыть settings.json" Style="{StaticResource SecondaryButton}" Click="OpenSettingsFile_Click" Margin="4,4,0,4"/>
+                        <Button Content="Открыть config.json" Style="{StaticResource SecondaryButton}" Click="OpenConfigFile_Click" Margin="0,4,4,4"/>
+                        <Button Content="Открыть rules.json" Style="{StaticResource SecondaryButton}" Click="OpenRulesFile_Click" Margin="4,4,0,4"/>
+                    </UniformGrid>
                 </StackPanel>
             </Border>
 

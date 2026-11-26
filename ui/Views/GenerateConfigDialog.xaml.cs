@@ -15,30 +15,6 @@ public partial class GenerateConfigDialog : DialogPanel
         InitializeComponent();
     }
 
-    public static GenerateConfigDialog ForWarp() => Build(
-        title: "Генерация WARP-конфига",
-        intro: "WARP работает через AmneziaWG-обфускацию. Сгенерируй свежий конфиг в Telegram-боте с точно такими настройками:",
-        settings: new (string, string)[]
-        {
-            ("Провайдер", "Cloudflare WARP"),
-            ("Формат", "AmneziaWG"),
-            ("Протокол", "AWG 1.0 + 2.0"),
-            ("DNS", "Cloudflare"),
-            ("Конечная точка", "По умолчанию"),
-            ("Сайты", "Все сайты"),
-        },
-        steps: new[]
-        {
-            "Открой бота @warp_generator_bot (кнопка ниже).",
-            "Выбери настройки как в таблице выше и сгенерируй конфиг.",
-            "Скопируй выданный текст конфига (начинается с [Interface]).",
-            "В приложении: раздел Конфиги → warp.conf → вставь конфиг → «Сохранить и применить».",
-        },
-        note: "Если через WARP не открывается часть сайтов — например, YouTube, — сгенерируй конфиг заново и выбери в поле «Конечная точка» вариант «Альтернативный». "
-            + "От точки зависит, из какого дата-центра Cloudflare выходит WARP, и у части провайдеров с точкой по умолчанию нужные сайты оттуда не открываются.",
-        linkLabel: "Открыть @warp_generator_bot",
-        url: "https://t.me/warp_generator_bot");
-
     public static GenerateConfigDialog ForGeo() => Build(
         title: "Генерация geo-конфига",
         intro: "Geo-туннель — это любой сервис, выдающий WireGuard-конфиг. Например ProtonVPN (бесплатный):",
