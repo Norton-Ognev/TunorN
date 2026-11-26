@@ -315,10 +315,10 @@ public partial class HomePage : UserControl
             text = "Конфиг WARP ещё не заполнен — весь трафик идёт напрямую, мимо туннеля. " +
                    "Нажми «Найти быстрый WARP» или добавь свой .conf через файл или раздел «Конфиги» → warp.conf.";
         else if (geo.Problem != null)
-            text = $"geo.conf не подходит: {geo.Problem}. geo выключен, его правила пока идут через WARP — " +
+            text = $"geo.conf не подходит: {geo.Problem}. geo выключен, его правила временно идут через основной WARP — " +
                    "всё остальное работает. Исправь в «Конфиги» → geo.conf.";
         GeoConfigHint.Text = geo.Placeholder
-            ? "Конфиг geo не заполнен — правила geo-* пока идут через WARP. Это нормально: geo нужен, только если важна страна выхода."
+            ? "Конфиг geo не заполнен — правила geo-* пока идут через основной WARP. Найди отдельный узел для geo, если нужен другой выход для YouTube и похожих сайтов."
             : "";
         GeoConfigHint.Visibility = geo.Placeholder ? Visibility.Visible : Visibility.Collapsed;
 

@@ -11,6 +11,7 @@ namespace Tunor.Services;
 public sealed record WarpScoutProgress(string Text, int? Percent = null);
 public sealed record WarpScoutResult(string ConfigPath, string Endpoint, string Node,
     string Country, double? PingMs, double? TunnelPingMs, double? LossPercent);
+public enum WarpScoutTarget { MainWarp, GeoWarp }
 
 /// <summary>Runs the bundled warpscout CLI for the Windows WARP setup flow.</summary>
 public static class WarpScoutService
@@ -18,10 +19,12 @@ public static class WarpScoutService
     private static string AccountDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.Name);
 
-    private static string AccountPath => Path.Combine(AccountDir, "warpscout-account.json");
+    private static string AccountPath(WarpScoutTarget target) => Path.Combine(AccountDir,
+        target == WarpScoutTarget.GeoWarp ? "warpscout-geo-account.json" : "warpscout-account.json");
     private static string ExecutablePath => Path.Combine(Paths.BuildDir, "warpscout.exe");
 
     public static async Task<WarpScoutResult> FindBestAsync(
+        WarpScoutTarget target, bool allowMoscowExit,
         IProgress<WarpScoutProgress>? progress, CancellationToken cancellationToken)
     {
         if (!File.Exists(ExecutablePath))
@@ -29,12 +32,13 @@ public static class WarpScoutService
                 "В этой сборке пока нет warpscout.exe. Пересоберите пакет Tunor с warpscout.", ExecutablePath);
 
         Directory.CreateDirectory(AccountDir);
-        if (!File.Exists(AccountPath))
+        var accountPath = AccountPath(target);
+        if (!File.Exists(accountPath))
         {
             progress?.Report(new WarpScoutProgress("Создаём аккаунт WARP…"));
-            var registration = await RunAsync(new[] { "register", "--account", AccountPath, "--plain" },
+            var registration = await RunAsync(new[] { "register", "--account", accountPath, "--plain" },
                 null, cancellationToken);
-            if (registration.ExitCode != 0 || !File.Exists(AccountPath))
+            if (registration.ExitCode != 0 || !File.Exists(accountPath))
                 throw new InvalidOperationException(UsefulError(registration,
                     "Не удалось зарегистрировать аккаунт WARP."));
         }
@@ -43,12 +47,17 @@ public static class WarpScoutService
         try
         {
             progress?.Report(new WarpScoutProgress("Проверяем WARP-узлы и задержку внутри туннеля…"));
-            var scanArgs = new[]
+            var scanArgs = new System.Collections.Generic.List<string>
             {
                 "scan", "--proto", "awg", "--tun-ping", "--stream-json", "--no-report",
-                "--account", AccountPath, "--conf", configPath,
             };
-            var run = await RunAsync(scanArgs, progress, cancellationToken);
+            if (!allowMoscowExit)
+            {
+                scanArgs.Add("--exclude-node");
+                scanArgs.Add("DME");
+            }
+            scanArgs.AddRange(new[] { "--account", accountPath, "--conf", configPath });
+            var run = await RunAsync(scanArgs.ToArray(), progress, cancellationToken);
 
             // WarpScout recommends QUIC I1 when the default first packet gets blocked.
             // Retry once automatically so the in-app flow can recover instead of only
@@ -62,7 +71,7 @@ public static class WarpScoutService
                 // Keep each flag immediately before its value. Go's flag parser stops
                 // at the first positional argument, so removing only --conf would leave
                 // the old config path in the middle of the argument list.
-                var quicArgs = scanArgs.Take(scanArgs.Length - 2).ToList();
+                var quicArgs = scanArgs.Take(scanArgs.Count - 2).ToList();
                 quicArgs.Add("--gen-i1");
                 quicArgs.Add("quic");
                 quicArgs.Add("--conf");
@@ -71,8 +80,9 @@ public static class WarpScoutService
             }
 
             if (run.ExitCode != 0 || !File.Exists(configPath))
-                throw new InvalidOperationException(UsefulError(run,
-                    "Не удалось найти работающий WARP-узел."));
+                throw new InvalidOperationException(UsefulError(run, allowMoscowExit
+                    ? "Не удалось найти работающий WARP-узел."
+                    : "Не удалось найти работающий WARP-узел вне Москвы. Разреши московский выход и попробуй снова."));
 
             var endpoint = "";
             string node = "—", country = "—";

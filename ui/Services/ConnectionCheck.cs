@@ -108,7 +108,7 @@ public static class ConnectionCheck
     /// <summary>
     /// Why a tunnel is not being tested, in words the user can act on. The reasons follow
     /// what decides a tunnel is live: its own settings first, then the one it rides
-    /// inside — geo without WARP is a dead end, not a slow path.
+    /// inside, if it has a detour. The built-in WARP and geo tunnels are independent.
     /// </summary>
     private static PathResult Skipped(Tunnel t, List<Tunnel> tunnels)
     {

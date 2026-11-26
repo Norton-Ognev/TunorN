@@ -35,9 +35,8 @@ public class Tunnel
     [JsonPropertyName("url")] public string Url { get; set; } = "";
 
     /// <summary>
-    /// Id of the tunnel this one is reached through, or empty for straight out. geo has
-    /// always gone through warp; a user's own VPN can do the same, which is what keeps it
-    /// reachable when its address is blocked.
+    /// Id of the tunnel this one is reached through, or empty for straight out. Built-in
+    /// WARP and geo are independent; a user's own VPN can still be chained when needed.
     /// </summary>
     [JsonPropertyName("detour")] public string Detour { get; set; } = "";
 
@@ -147,8 +146,30 @@ public static class TunnelService
     public static List<Tunnel> Defaults() => new()
     {
         new Tunnel { Id = Warp, Title = "WARP", Kind = Tunnel.Kinds.Wireguard, File = "data/warp.conf" },
-        new Tunnel { Id = Geo, Title = "geo", Kind = Tunnel.Kinds.Wireguard, File = "data/geo.conf", Detour = Warp },
+        new Tunnel { Id = Geo, Title = "geo", Kind = Tunnel.Kinds.Wireguard, File = "data/geo.conf" },
     };
+
+    /// <summary>One-time migration: the built-in geo tunnel now has its own independent WARP device.</summary>
+    public static void MigrateGeoToIndependent()
+    {
+        try
+        {
+            var settings = SettingsService.Load();
+            if (settings.TunnelMigrationVersion >= 1) return;
+
+            var tunnels = Load();
+            var geo = tunnels.FirstOrDefault(t => t.Id.Equals(Geo, StringComparison.OrdinalIgnoreCase));
+            if (geo != null && geo.Detour.Equals(Warp, StringComparison.OrdinalIgnoreCase))
+            {
+                geo.Detour = "";
+                Save(tunnels);
+            }
+
+            settings.TunnelMigrationVersion = 1;
+            SettingsService.Save(settings);
+        }
+        catch { /* migration must never prevent the window from opening */ }
+    }
 
     /// <summary>
     /// Makes a loaded list safe to build a config from: ids present, unique and in slug

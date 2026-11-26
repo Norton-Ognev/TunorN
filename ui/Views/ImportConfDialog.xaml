@@ -68,7 +68,7 @@
                 <RadioButton x:Name="RbWarp" GroupName="Target"
                              Content="warp.conf  —  основной туннель (WARP)"/>
                 <RadioButton x:Name="RbGeo" GroupName="Target" Margin="0,10,0,0"
-                             Content="geo.conf  —  geo-туннель (через WARP)"/>
+                             Content="geo.conf  —  отдельный туннель (WARP или VPN)"/>
             </StackPanel>
         </Border>
 

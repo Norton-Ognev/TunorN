@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         PageHost.Content = _home;
         VersionLabel.Text = "v" + Services.UpdateService.CurrentVersionString;
 
+        TunnelService.MigrateGeoToIndependent();
         // Rebuild config.json if it is missing or still in the old engine's format.
         ConfigGenerator.EnsureCompatible();
 
@@ -433,6 +434,18 @@ public partial class MainWindow : Window
         }
 
         if (restart)
+        {
+            try { await ProcessService.RestartAsync(); } catch { }
+        }
+    }
+
+    /// <summary>Applies a scanner result directly to the tunnel the user selected.</summary>
+    public async Task ImportScoutedConfigAsync(string file, ConfKind target)
+    {
+        var detection = ConfImporter.Detect(file);
+        var dlg = new ImportConfDialog(file, detection, target) { Owner = this };
+        dlg.ShowDialog();
+        if (dlg.Applied && dlg.ShouldRestart)
         {
             try { await ProcessService.RestartAsync(); } catch { }
         }

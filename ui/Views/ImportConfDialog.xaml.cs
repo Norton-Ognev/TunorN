@@ -15,7 +15,7 @@ public partial class ImportConfDialog : DialogPanel
     public ConfKind AppliedKind { get; private set; }
     public bool ShouldRestart { get; private set; }
 
-    public ImportConfDialog(string path, ConfDetection detection)
+    public ImportConfDialog(string path, ConfDetection detection, ConfKind? target = null)
     {
         InitializeComponent();
         _path = path;
@@ -37,8 +37,9 @@ public partial class ImportConfDialog : DialogPanel
         AddressText.Text = string.IsNullOrWhiteSpace(detection.Address) ? "—" : detection.Address;
         AwgText.Text = detection.AwgVersions;
 
-        RbWarp.IsChecked = isWarp;
-        RbGeo.IsChecked = !isWarp;
+        var selected = target ?? detection.Kind;
+        RbWarp.IsChecked = selected == ConfKind.Warp;
+        RbGeo.IsChecked = selected == ConfKind.Geo;
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => Close();

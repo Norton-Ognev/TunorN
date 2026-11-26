@@ -98,12 +98,14 @@ print("copied UI publish:", len(os.listdir(STAGE + "/ui")), "entries")
 
 # What actually got staged, against what the installer will call itself. A mismatch here
 # is the whole of the bug above, and it is cheap to refuse.
-_iss = open(REPO + "/packaging/tunor.iss", encoding="utf-8").read()
+_iss = open(REPO + "/packaging/tunorn.iss", encoding="utf-8").read()
 _want = re.search(r'#define MyAppVersion "([^"]+)"', _iss)
-_got = _version_of(STAGE + "/ui/Tunor.exe")
-print(f"staged UI version: {_got or 'не прочиталась'} | installer says: {_want.group(1) if _want else '?'}")
+_app_exe = re.search(r'#define MyAppExeName "([^"]+)"', _iss)
+_exe_name = _app_exe.group(1) if _app_exe else "Tunor.exe"
+_got = _version_of(STAGE + "/ui/" + _exe_name)
+print(f"staged UI ({_exe_name}) version: {_got or 'не прочиталась'} | installer says: {_want.group(1) if _want else '?'}")
 if _want and _got and not _got.startswith(_want.group(1)):
-    sys.exit("version mismatch: staged Tunor.exe is " + str(_got)
+    sys.exit("version mismatch: staged " + _exe_name + " is " + str(_got)
              + ", tunor.iss says " + _want.group(1)
              + ". Publish the UI first: cd ui && dotnet publish -c Release -r win-x64 --self-contained true")
 
@@ -136,7 +138,8 @@ _st["accept"] = False          # show the licence + tutorial on first launch
 # seen no "what's new" and passed no tutorial — a settings file that says it has would hand a
 # new person the answers of the one who built the installer.
 for _k in ("controllerSecret", "controllerPort", "listsUpdatedAt", "lastSeenVersion",
-           "tutorialPassed", "tutorialOffered", "tutorialRequired", "hideDpiHint"):
+           "tutorialPassed", "tutorialOffered", "tutorialRequired", "hideDpiHint",
+           "allowMoscowWarpExit", "allowMoscowGeoExit", "tunnelMigrationVersion"):
     _st.pop(_k, None)
 json.dump(_st, open(STAGE + "/settings.json", "w", encoding="utf-8"),
           indent=2, ensure_ascii=False)

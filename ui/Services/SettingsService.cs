@@ -109,6 +109,22 @@ public class AppSettings : INotifyPropertyChanged
     [JsonPropertyName("healthNotify")]
     public bool HealthNotify { get => _healthNotify; set => Set(ref _healthNotify, value); }
 
+    private bool _allowMoscowWarpExit = true;
+
+    /// <summary>Whether WARPSCOUT may select the Moscow Cloudflare exit node (DME).</summary>
+    [JsonPropertyName("allowMoscowWarpExit")]
+    public bool AllowMoscowWarpExit { get => _allowMoscowWarpExit; set => Set(ref _allowMoscowWarpExit, value); }
+
+    private bool _allowMoscowGeoExit;
+
+    [JsonPropertyName("allowMoscowGeoExit")]
+    public bool AllowMoscowGeoExit { get => _allowMoscowGeoExit; set => Set(ref _allowMoscowGeoExit, value); }
+
+    private int _tunnelMigrationVersion;
+
+    [JsonPropertyName("tunnelMigrationVersion")]
+    public int TunnelMigrationVersion { get => _tunnelMigrationVersion; set => Set(ref _tunnelMigrationVersion, value); }
+
     [JsonPropertyName("listsUpdatedAt")]
     public DateTime? ListsUpdatedAt { get => _listsUpdatedAt; set => Set(ref _listsUpdatedAt, value); }
 

@@ -122,13 +122,13 @@ public static class ConfigGenerator
     /// macOS, where the generator lives in Tunor.Core — which carries no version, so the
     /// stamp read "1.0.0.0" for ever and no fix ever reached a config already on disk.
     /// </summary>
-    private const string GeneratorVersion = "nested-mtu";
+    private const string GeneratorVersion = "independent-geo-warp";
 
     /// <summary>True when warp.conf holds a usable tunnel. Re-read on each access.</summary>
     public static bool WarpConfigured => IsUsableConf(Paths.WarpConf);
 
-    /// <summary>True when geo.conf holds a usable tunnel. geo detours through warp.</summary>
-    public static bool GeoConfigured => WarpConfigured && IsUsableConf(Paths.GeoConf);
+    /// <summary>True when geo.conf holds its own usable, independent tunnel.</summary>
+    public static bool GeoConfigured => IsUsableConf(Paths.GeoConf);
 
     public static void Generate()
     {
@@ -303,8 +303,8 @@ public static class ConfigGenerator
 
     /// <summary>
     /// The tunnels that may carry traffic. A tunnel needs its own configuration to be
-    /// usable and, when it goes through another, that one to be up as well: geo rides
-    /// inside warp, so geo without warp was never a route, only a dead end.
+    /// usable and, when it goes through another, that one to be up as well. Built-in WARP
+    /// and geo have independent configs; custom tunnels can still use a detour.
     /// </summary>
     public static HashSet<string> LiveTunnels(IEnumerable<Tunnel> tunnels)
     {

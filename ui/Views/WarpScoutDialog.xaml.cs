@@ -12,8 +12,52 @@ public partial class WarpScoutDialog : DialogPanel
     private CancellationTokenSource? _scanCancellation;
     private WarpScoutResult? _result;
     private bool _busy;
+    private bool _loadingTarget;
+    private WarpScoutTarget _resultTarget;
 
-    public WarpScoutDialog() => InitializeComponent();
+    public WarpScoutDialog()
+    {
+        InitializeComponent();
+        _loadingTarget = true;
+        var settings = SettingsService.Load();
+        MainWarpTarget.IsChecked = true;
+        AllowMoscowExitCheck.IsChecked = settings.AllowMoscowWarpExit;
+        _loadingTarget = false;
+    }
+
+    private WarpScoutTarget SelectedTarget => GeoWarpTarget.IsChecked == true
+        ? WarpScoutTarget.GeoWarp : WarpScoutTarget.MainWarp;
+
+    private void Target_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loadingTarget || !IsInitialized) return;
+        var settings = SettingsService.Load();
+        AllowMoscowExitCheck.IsChecked = SelectedTarget == WarpScoutTarget.GeoWarp
+            ? settings.AllowMoscowGeoExit : settings.AllowMoscowWarpExit;
+        if (_result != null && _resultTarget != SelectedTarget)
+        {
+            WarpScoutService.DeleteTemporaryConfig(_result.ConfigPath);
+            _result = null;
+            ResultCard.Visibility = Visibility.Collapsed;
+            ApplyButton.IsEnabled = false;
+            StatusText.Text = "Цель поиска изменена. Найди узел для выбранного туннеля.";
+        }
+    }
+
+    private void MoscowExit_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsInitialized) return;
+        try
+        {
+            var settings = SettingsService.Load();
+            if (SelectedTarget == WarpScoutTarget.GeoWarp)
+                settings.AllowMoscowGeoExit = AllowMoscowExitCheck.IsChecked == true;
+            else
+                settings.AllowMoscowWarpExit = AllowMoscowExitCheck.IsChecked == true;
+            SettingsService.Save(settings);
+        }
+        catch { }
+    }
 
     public override void Dismiss()
     {
@@ -28,6 +72,9 @@ public partial class WarpScoutDialog : DialogPanel
         _busy = true;
         _scanCancellation = new CancellationTokenSource();
         ScanButton.IsEnabled = false;
+        MainWarpTarget.IsEnabled = false;
+        GeoWarpTarget.IsEnabled = false;
+        AllowMoscowExitCheck.IsEnabled = false;
         ApplyButton.IsEnabled = false;
         ResultCard.Visibility = Visibility.Collapsed;
         PrivacyText.Visibility = Visibility.Visible;
@@ -47,7 +94,10 @@ public partial class WarpScoutDialog : DialogPanel
 
         try
         {
-            _result = await WarpScoutService.FindBestAsync(progress, _scanCancellation.Token);
+            var target = SelectedTarget;
+            var allowMoscowExit = AllowMoscowExitCheck.IsChecked == true;
+            _result = await WarpScoutService.FindBestAsync(target, allowMoscowExit, progress, _scanCancellation.Token);
+            _resultTarget = target;
             EndpointText.Text = $"{_result.Endpoint}  ·  узел {_result.Node}";
             MetricsText.Text =
                 $"Задержка до адреса: {Format(_result.PingMs)} · внутри туннеля: {Format(_result.TunnelPingMs)} · потери: {FormatPercent(_result.LossPercent)}";
@@ -76,6 +126,9 @@ public partial class WarpScoutDialog : DialogPanel
             _scanCancellation = null;
             _busy = false;
             ScanButton.IsEnabled = true;
+            MainWarpTarget.IsEnabled = true;
+            GeoWarpTarget.IsEnabled = true;
+            AllowMoscowExitCheck.IsEnabled = true;
         }
     }
 
@@ -91,7 +144,8 @@ public partial class WarpScoutDialog : DialogPanel
         ApplyButton.IsEnabled = false;
         try
         {
-            await main.ImportConfigsAsync(new[] { _result.ConfigPath });
+            await main.ImportScoutedConfigAsync(_result.ConfigPath,
+                _resultTarget == WarpScoutTarget.GeoWarp ? ConfKind.Geo : ConfKind.Warp);
             WarpScoutService.DeleteTemporaryConfig(_result.ConfigPath);
             _result = null;
             Close();

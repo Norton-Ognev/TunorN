@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:Tunor.Views"
         Title="Поиск быстрого WARP"
-        Width="560" Height="440"
+        Width="600" Height="540"
         Background="{StaticResource BgBrush}"
         Foreground="{StaticResource TextBrush}">
     <Grid Margin="26">
@@ -13,9 +13,19 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel>
-            <TextBlock Text="Быстрый WARP" Style="{StaticResource H1}"/>
+            <TextBlock Text="Поиск быстрого WARP" Style="{StaticResource H1}"/>
             <TextBlock Style="{StaticResource Dim}" Margin="0,7,0,0" TextWrapping="Wrap"
-                       Text="Tunor проверит доступные AmneziaWG-узлы Cloudflare, измерит задержку и потери внутри туннеля и подготовит конфиг для лучшего рабочего узла. Первое сканирование может занять несколько минут."/>
+                       Text="Выбери, для какого потока искать узел. Основной WARP и geo работают как независимые туннели, поэтому для них можно выбрать разные точки выхода. Первое сканирование может занять несколько минут."/>
+            <RadioButton x:Name="MainWarpTarget" GroupName="WarpTarget"
+                         Content="Основной WARP — Discord и голос, важен низкий пинг"
+                         Margin="0,12,0,0" Checked="Target_Changed"/>
+            <RadioButton x:Name="GeoWarpTarget" GroupName="WarpTarget"
+                         Content="Отдельный WARP для geo — YouTube и сайты, которым нужен другой выход"
+                         Margin="0,7,0,0" Checked="Target_Changed"/>
+            <CheckBox x:Name="AllowMoscowExitCheck" Content="Разрешить выход через Москву"
+                      Margin="0,10,0,0" Checked="MoscowExit_Changed" Unchecked="MoscowExit_Changed"/>
+            <TextBlock Text="Если отключить, сканер исключит узел Cloudflare DME (Москва) при поиске."
+                       Style="{StaticResource Dim}" Margin="24,3,0,0" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Grid.Row="1" VerticalAlignment="Center">
             <ProgressBar x:Name="ScanProgress" Height="8" IsIndeterminate="True"/>
@@ -29,7 +39,7 @@
             </Border>
             <TextBlock x:Name="PrivacyText" Style="{StaticResource Dim}" Margin="0,14,0,0"
                        TextWrapping="Wrap" Visibility="Collapsed"
-                       Text="Для сканирования создаётся отдельный аккаунт Cloudflare WARP. Его ключи и токен хранятся локально и не попадают в отчёты Tunor. Если API Cloudflare недоступен, регистрация может пройти через relay warpscout."/>
+                       Text="Для основного WARP и geo используются разные аккаунты Cloudflare WARP и ключи устройств, чтобы оба туннеля могли работать одновременно. Ключи хранятся локально. Если API Cloudflare недоступен, регистрация может пройти через relay warpscout."/>
         </StackPanel>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button x:Name="ScanButton" Content="Найти узел" Style="{StaticResource PrimaryButton}"
