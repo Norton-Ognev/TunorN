@@ -70,6 +70,9 @@ public static class Catalog
 
         var id = Get("id"); var title = Get("title"); var about = Get("about");
         var category = Get("category"); var url = Get("url"); var route = Get("route");
+        if (IsRetiredRussiaInside(id, title, url)) return null;
+        if (category.Equals("Нужна другая страна (geo)", StringComparison.OrdinalIgnoreCase))
+            category = "Нужна другая страна (VPN)";
         if (route.Length == 0) route = "warp";
         // Geo lists now belong to a user's VPN. YouTube is intentionally kept on geo.
         if (route == "geo" && !id.Equals("youtube", StringComparison.OrdinalIgnoreCase)) route = "vpn";
@@ -80,6 +83,30 @@ public static class Catalog
         if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.UserInfo) || !uri.AbsolutePath.EndsWith(".srs", StringComparison.OrdinalIgnoreCase)) return null;
         if (!FileName.IsMatch(uri.AbsolutePath.Split('/').Last())) return null;
         return new CatalogEntry(id, title, about, category, url, route);
+    }
+
+    private static bool IsRetiredRussiaInside(string id, string title, string url)
+        => id.Equals("russia-inside", StringComparison.OrdinalIgnoreCase)
+           || title.Equals("Основной список блокировок", StringComparison.OrdinalIgnoreCase)
+           || url.EndsWith("/russia_inside.srs", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Removes the retired broad block list from existing user rules as well.</summary>
+    public static bool RemoveRetiredRussiaInsideRules()
+    {
+        try
+        {
+            var groups = RulesService.Load();
+            var removed = groups.RemoveAll(g =>
+                g.Tag.Equals("warp-russia-inside", StringComparison.OrdinalIgnoreCase)
+                || g.Tag.StartsWith("warp-russia-inside-", StringComparison.OrdinalIgnoreCase)
+                || IsRetiredRussiaInside("", "", g.SourceUrl)
+                || IsRetiredRussiaInside("", "", g.Url)
+                || g.Path.Replace('\\', '/').EndsWith("/russia_inside.srs", StringComparison.OrdinalIgnoreCase));
+            if (removed == 0) return false;
+            RulesService.Save(groups);
+            return true;
+        }
+        catch { return false; }
     }
 
     /// <summary>The catalog that came with this version of the program.</summary>
@@ -155,7 +182,7 @@ public static class Catalog
 
     /// <summary>
     /// Adds the picked lists to <paramref name="groups"/>, skipping those it already has. <paramref name="route"/> is
-    /// "warp" or "geo" for all of them, or null for each as the catalog suggests. Returns the groups it added.
+    /// "warp", "geo" or "vpn" for all of them, or null for each as the catalog suggests. Returns the groups it added.
     /// </summary>
     public static List<(CatalogEntry Entry, RuleGroup Group)> Plan(IEnumerable<CatalogEntry> picks, string? route, IList<RuleGroup> groups)
     {

@@ -2,14 +2,6 @@
   "format": 1,
   "lists": [
     {
-      "id": "russia-inside",
-      "title": "Основной список блокировок",
-      "about": "Большой общий список сайтов, к которым в России закрыт доступ",
-      "category": "Заблокированное в России",
-      "url": "https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_inside.srs",
-      "route": "warp"
-    },
-    {
       "id": "block",
       "title": "Реестр блокировок",
       "about": "Домены, заблокированные Роскомнадзором",

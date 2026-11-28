@@ -186,6 +186,15 @@ rules = json.load(open(APP + "/data/rules.json", encoding="utf-8"))
 _shipped = tuple(t + "-" for t in ("warp", "geo"))
 _mine = [g.get("tag") for g in rules if not str(g.get("tag", "")).startswith(_shipped)]
 rules = [g for g in rules if str(g.get("tag", "")).startswith(_shipped)]
+def _is_retired_russia_inside(group):
+    tag = str(group.get("tag", "")).lower()
+    source = str(group.get("_source_url", group.get("url", ""))).lower()
+    path = str(group.get("path", "")).replace("\\", "/").lower()
+    return (tag == "warp-russia-inside" or tag.startswith("warp-russia-inside-")
+            or source.endswith("/russia_inside.srs")
+            or path.endswith("/russia_inside.srs"))
+_retired = sum(1 for g in rules if _is_retired_russia_inside(g))
+rules = [g for g in rules if not _is_retired_russia_inside(g)]
 for g in rules:
     for rule in g.get("rules", []):
         # Every list in an inline rule is personal (domain, domain_suffix, ip_cidr,
@@ -197,7 +206,8 @@ for g in rules:
                            else [])
 json.dump(rules, open(STAGE + "/data/rules.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 print(f"sanitized rules.json: {len(rules)} groups kept"
-      + (f", {len(_mine)} dropped for tunnels that do not ship" if _mine else ""))
+      + (f", {len(_mine)} dropped for tunnels that do not ship" if _mine else "")
+      + (f", {_retired} retired broad block list(s) removed" if _retired else ""))
 
 # 6. warp.conf / geo.conf templates (valid placeholders, no real keys)
 warp_tmpl = "\n".join([

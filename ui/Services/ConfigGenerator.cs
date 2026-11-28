@@ -122,7 +122,7 @@ public static class ConfigGenerator
     /// macOS, where the generator lives in Tunor.Core — which carries no version, so the
     /// stamp read "1.0.0.0" for ever and no fix ever reached a config already on disk.
     /// </summary>
-    private const string GeneratorVersion = "independent-geo-warp";
+    private const string GeneratorVersion = "remove-russia-inside-list";
 
     /// <summary>True when warp.conf holds a usable tunnel. Re-read on each access.</summary>
     public static bool WarpConfigured => IsUsableConf(Paths.WarpConf);

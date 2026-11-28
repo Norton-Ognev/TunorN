@@ -82,7 +82,12 @@ public partial class CatalogDialog : DialogPanel
                 if (e.About.Length > 0)
                     text.Children.Add(new TextBlock
                     {
-                        Text = e.About + (e.Route == "geo" ? " · по умолчанию через geo" : ""),
+                        Text = e.About + (e.Route switch
+                        {
+                            "geo" => " · по умолчанию через geo",
+                            "vpn" => " · по умолчанию через VPN",
+                            _ => "",
+                        }),
                         Style = (Style)FindResource("Dim"), TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 1, 0, 0),
                     });
                 var box = new CheckBox

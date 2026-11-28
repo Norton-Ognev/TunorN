@@ -10,8 +10,8 @@
 #define MyAppPublisher "Tunor"
 #define MyAppExeName "TunorN.exe"
 #define FormerExeName "Tunor.exe"
-#define StageDir SourcePath + "..\build-out\TunorN-IndependentGeo\dist"
-#define OutputDirectory SourcePath + "..\build-out\TunorN-IndependentGeo\out"
+#define StageDir SourcePath + "..\build-out\TunorN-Release-StartupFix-2026-11-28\dist"
+#define OutputDirectory SourcePath + "..\build-out\TunorN-Release-StartupFix-2026-11-28\out"
 #define IconFile SourcePath + "..\ui\Assets\app.ico"
 
 [Setup]

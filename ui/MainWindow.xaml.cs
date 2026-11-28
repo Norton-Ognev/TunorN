@@ -37,6 +37,7 @@ public partial class MainWindow : Window
 
         TunnelService.MigrateGeoToIndependent();
         TunnelService.MigrateCustomVpnTag();
+        Catalog.RemoveRetiredRussiaInsideRules();
         // Rebuild config.json if it is missing or still in the old engine's format.
         ConfigGenerator.EnsureCompatible();
 
