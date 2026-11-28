@@ -171,6 +171,56 @@ public static class TunnelService
         catch { /* migration must never prevent the window from opening */ }
     }
 
+    /// <summary>Move the first custom VPN and its rule prefixes to the stable "vpn" id.</summary>
+    public static void MigrateCustomVpnTag()
+    {
+        try
+        {
+            var settings = SettingsService.Load();
+            if (settings.VpnTagMigrationDone) return;
+            var tunnels = Load();
+            string? migratedId = null;
+            if (!tunnels.Any(t => t.Id.Equals("vpn", StringComparison.OrdinalIgnoreCase)))
+            {
+                var custom = tunnels.FirstOrDefault(t => t.Id is not (Warp or Geo));
+                if (custom != null)
+                {
+                    var oldId = custom.Id;
+                    migratedId = oldId;
+                    custom.Id = "vpn";
+                    foreach (var t in tunnels)
+                        if (t.Detour.Equals(oldId, StringComparison.OrdinalIgnoreCase)) t.Detour = "vpn";
+                    Save(tunnels);
+
+                    if (string.Equals(ConfigGenerator.FinalSlot(settings.Final), oldId, StringComparison.OrdinalIgnoreCase))
+                        settings.Final = ConfigGenerator.FinalValue("vpn");
+                }
+            }
+            var groups = RulesService.Load();
+            var occupied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var group in groups)
+            {
+                if (!string.IsNullOrEmpty(migratedId) && group.Tag.StartsWith(migratedId + "-", StringComparison.OrdinalIgnoreCase))
+                    group.Tag = "vpn" + group.Tag[migratedId.Length..];
+                else if (group.Tag.StartsWith("geo-", StringComparison.OrdinalIgnoreCase))
+                    group.Tag = "vpn" + group.Tag[3..];
+                else if (group.Tag.Equals("warp-youtube", StringComparison.OrdinalIgnoreCase)
+                         || group.Tag.StartsWith("warp-youtube-", StringComparison.OrdinalIgnoreCase))
+                    group.Tag = "geo" + group.Tag[4..];
+                if (!occupied.Add(group.Tag))
+                {
+                    var baseTag = group.Tag;
+                    var suffix = 2;
+                    while (!occupied.Add(group.Tag = baseTag + "-" + suffix)) suffix++;
+                }
+            }
+            RulesService.Save(groups);
+            settings.VpnTagMigrationDone = true;
+            SettingsService.Save(settings);
+        }
+        catch { /* an identity migration must never keep the app from opening */ }
+    }
+
     /// <summary>
     /// Makes a loaded list safe to build a config from: ids present, unique and in slug
     /// form, the two built-ins present, and no detour that points at a missing tunnel or

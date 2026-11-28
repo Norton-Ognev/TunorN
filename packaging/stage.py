@@ -133,6 +133,7 @@ print(f"text colour set in all {_windows} windows and dialogs")
 # 2. settings.json + update.json
 _st = json.load(open(APP + "/settings.json", encoding="utf-8"))
 _st["accept"] = False          # show the licence + tutorial on first launch
+_st["firstRunCompleted"] = False # show the first-run setup on a fresh installation
 # Per-machine state, not defaults: the stats API key must be each install's own
 # (Tunor generates one when missing), a fresh install has downloaded no lists yet, and it has
 # seen no "what's new" and passed no tutorial — a settings file that says it has would hand a

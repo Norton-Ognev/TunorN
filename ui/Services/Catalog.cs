@@ -71,9 +71,11 @@ public static class Catalog
         var id = Get("id"); var title = Get("title"); var about = Get("about");
         var category = Get("category"); var url = Get("url"); var route = Get("route");
         if (route.Length == 0) route = "warp";
+        // Geo lists now belong to a user's VPN. YouTube is intentionally kept on geo.
+        if (route == "geo" && !id.Equals("youtube", StringComparison.OrdinalIgnoreCase)) route = "vpn";
 
         if (!Id.IsMatch(id) || title.Length is 0 or > 60 || about.Length > 200 || category.Length is 0 or > 40) return null;
-        if (route is not ("warp" or "geo")) return null;
+        if (route is not ("warp" or "geo" or "vpn")) return null;
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || !Hosts.Contains(uri.Host)) return null;
         if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.UserInfo) || !uri.AbsolutePath.EndsWith(".srs", StringComparison.OrdinalIgnoreCase)) return null;
         if (!FileName.IsMatch(uri.AbsolutePath.Split('/').Last())) return null;
@@ -161,7 +163,7 @@ public static class Catalog
         foreach (var e in picks)
         {
             if (IsAdded(e, groups)) continue;
-            var way = route is "warp" or "geo" ? route : e.Route;
+            var way = route is "warp" or "geo" or "vpn" ? route : e.Route;
             var file = new Uri(e.Url).AbsolutePath.Split('/').Last();
             var g = new RuleGroup
             {
@@ -188,10 +190,16 @@ public static class Catalog
     /// saved, and the config rebuilt. A list that could not be downloaded stays in the rules and is fetched
     /// by "Обновить списки" later, so a bad network does not lose the choice.
     /// </summary>
-    public static async Task<List<CatalogAdded>> AddAsync(IEnumerable<CatalogEntry> picks, string? route)
+    public static Task<List<CatalogAdded>> AddAsync(IEnumerable<CatalogEntry> picks, string? route)
+        => AddAsync(picks, _ => route);
+
+    /// <summary>Adds lists with a route selected for each catalog entry.</summary>
+    public static async Task<List<CatalogAdded>> AddAsync(IEnumerable<CatalogEntry> picks, Func<CatalogEntry, string?> route)
     {
         var groups = LoadGroups();
-        var plan = Plan(picks, route, groups);
+        var plan = new List<(CatalogEntry Entry, RuleGroup Group)>();
+        foreach (var entry in picks)
+            plan.AddRange(Plan(new[] { entry }, route(entry), groups));
         if (plan.Count == 0) return new List<CatalogAdded>();
 
         var results = await Download(plan.Select(p => p.Group).ToList());

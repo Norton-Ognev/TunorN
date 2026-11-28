@@ -55,7 +55,7 @@
       "about": "Видео, превью, API",
       "category": "Соцсети, мессенджеры, игры",
       "url": "https://github.com/itdoginfo/allow-domains/releases/latest/download/youtube.srs",
-      "route": "warp"
+      "route": "geo"
     },
     {
       "id": "discord",
@@ -181,73 +181,73 @@
       "id": "geoblock",
       "title": "Закрытые для России",
       "about": "Сайты, которые сами не пускают российские адреса",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://github.com/itdoginfo/allow-domains/releases/latest/download/geoblock.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "tiktok",
       "title": "TikTok",
       "about": "Видео и лента",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://github.com/itdoginfo/allow-domains/releases/latest/download/tiktok.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "google-ai",
       "title": "Google AI",
       "about": "Gemini и другие сервисы Google AI",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://github.com/itdoginfo/allow-domains/releases/latest/download/google_ai.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "openai",
       "title": "OpenAI",
       "about": "ChatGPT и API",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-openai.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "anthropic",
       "title": "Anthropic",
       "about": "Claude и API",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-anthropic.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "netflix",
       "title": "Netflix",
       "about": "Кино и сериалы",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-netflix.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "spotify",
       "title": "Spotify",
       "about": "Музыка и подкасты",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-spotify.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "notion",
       "title": "Notion",
       "about": "Заметки и документы",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-notion.srs",
-      "route": "geo"
+      "route": "vpn"
     },
     {
       "id": "figma",
       "title": "Figma",
       "about": "Дизайн в браузере",
-      "category": "Нужна другая страна (geo)",
+      "category": "Нужна другая страна (VPN)",
       "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-figma.srs",
-      "route": "geo"
+      "route": "vpn"
     }
   ]
 }

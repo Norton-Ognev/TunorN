@@ -18,9 +18,9 @@ public partial class MainWindow : Window
     private readonly SettingsPage _settings = new();
     private readonly RulesPage _rules = new();
     private readonly ConfigsPage _configs = new();
-    private readonly LogsPage _logs = new();
-    private readonly ConnectionsPage _connections = new();
     private readonly AppsPage _appsPage = new();
+    private readonly ConnectionsLogsPage _connectionsLogs = new();
+    private bool _showFirstRun;
 
     private TrayIcon? _tray;
     private bool _restoreWhenLoaded;
@@ -33,8 +33,10 @@ public partial class MainWindow : Window
         DialogHost.Attach(this, AppRoot, DialogLayers);
         PageHost.Content = _home;
         VersionLabel.Text = "v" + Services.UpdateService.CurrentVersionString;
+        _showFirstRun = IsFreshFirstRun();
 
         TunnelService.MigrateGeoToIndependent();
+        TunnelService.MigrateCustomVpnTag();
         // Rebuild config.json if it is missing or still in the old engine's format.
         ConfigGenerator.EnsureCompatible();
 
@@ -117,10 +119,32 @@ public partial class MainWindow : Window
         catch { /* the notes are a courtesy; nothing here is worth a failure */ }
     }
 
-    /// <summary>The first-run tutorial is optional; it remains available from Settings.</summary>
+    /// <summary>The first-run setup appears on a fresh installation, not after an update.</summary>
     private void ShowFirstRunIfNeeded()
     {
-        // Keep the first-run entry point so any future optional welcome screen can live here.
+        var settings = SettingsService.Load();
+        if (settings.FirstRunCompleted) return;
+        if (!_showFirstRun)
+        {
+            settings.FirstRunCompleted = true;
+            SettingsService.Save(settings);
+            return;
+        }
+        new FirstRunDialog { Owner = this }.ShowDialog();
+        settings = SettingsService.Load();
+        settings.FirstRunCompleted = true;
+        SettingsService.Save(settings);
+    }
+
+    private static bool IsFreshFirstRun()
+    {
+        if (!System.IO.File.Exists(Paths.SettingsJson)) return true;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(Paths.SettingsJson));
+            return doc.RootElement.TryGetProperty("firstRunCompleted", out _);
+        }
+        catch { return false; }
     }
 
     private DateTime _lastResumeRestart = DateTime.MinValue;
@@ -225,8 +249,7 @@ public partial class MainWindow : Window
             "settings" => _settings,
             "rules" => _rules,
             "configs" => _configs,
-            "logs" => _logs,
-            "connections" => _connections,
+            "connections-logs" => _connectionsLogs,
             "apps" => _appsPage,
             _ => _home,
         };

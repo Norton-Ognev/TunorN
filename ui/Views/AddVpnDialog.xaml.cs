@@ -270,7 +270,8 @@ public partial class AddVpnDialog : DialogPanel
                 {
                     // The id is fixed when the tunnel is created and never changes: rule
                     // groups are tagged with it, so renaming it later would orphan them.
-                    Id = TunnelService.FreeId(title, _tunnels),
+                    Id = _tunnels.Any(x => x.Id.Equals("vpn", StringComparison.OrdinalIgnoreCase))
+                        ? TunnelService.FreeId(title, _tunnels) : "vpn",
                     Kind = Tunnel.Kinds.Vless,
                 };
                 _tunnels.Add(t);

@@ -97,6 +97,11 @@ public class AppSettings : INotifyPropertyChanged
     [JsonPropertyName("tutorialOffered")]
     public bool TutorialOffered { get => _tutorialOffered; set => Set(ref _tutorialOffered, value); }
 
+    private bool _firstRunCompleted;
+
+    [JsonPropertyName("firstRunCompleted")]
+    public bool FirstRunCompleted { get => _firstRunCompleted; set => Set(ref _firstRunCompleted, value); }
+
     private bool _hideDpiHint;
 
     /// <summary>The person has read the note about zapret and TUN and does not want it on the Home page again.</summary>
@@ -124,6 +129,11 @@ public class AppSettings : INotifyPropertyChanged
 
     [JsonPropertyName("tunnelMigrationVersion")]
     public int TunnelMigrationVersion { get => _tunnelMigrationVersion; set => Set(ref _tunnelMigrationVersion, value); }
+
+    private bool _vpnTagMigrationDone;
+
+    [JsonPropertyName("vpnTagMigrationDone")]
+    public bool VpnTagMigrationDone { get => _vpnTagMigrationDone; set => Set(ref _vpnTagMigrationDone, value); }
 
     [JsonPropertyName("listsUpdatedAt")]
     public DateTime? ListsUpdatedAt { get => _listsUpdatedAt; set => Set(ref _listsUpdatedAt, value); }

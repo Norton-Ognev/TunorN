@@ -1,0 +1,14 @@
+<UserControl x:Class="Tunor.Views.ConnectionsLogsPage"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+            <RadioButton x:Name="ConnectionsTab" Content="Соединения" Style="{StaticResource NavButton}"
+                         GroupName="ConnLogs" IsChecked="True" Checked="Tab_Checked" Tag="connections"/>
+            <RadioButton x:Name="LogsTab" Content="Логи" Style="{StaticResource NavButton}"
+                         GroupName="ConnLogs" Checked="Tab_Checked" Tag="logs" Margin="8,0,0,0"/>
+        </StackPanel>
+        <ContentControl x:Name="InnerPage" Grid.Row="1"/>
+    </Grid>
+</UserControl>
